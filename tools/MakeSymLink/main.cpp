@@ -49,7 +49,8 @@ static std::wstring ResolvePath(const std::wstring& path)
 
 static bool CheckLink(const std::wstring& link, const std::wstring& target)
 {
-    if (!fs::exists(link))
+    DWORD attrs = GetFileAttributesW(link.c_str());
+    if (attrs == INVALID_FILE_ATTRIBUTES)
     {
         std::wcout << link << L" not found\n";
         return false;

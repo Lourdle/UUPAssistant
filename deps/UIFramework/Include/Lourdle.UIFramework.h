@@ -5502,32 +5502,6 @@ namespace Lourdle
 					return Ctl::FromControlHWND(*this);
 				return nullptr;
 			}
-
-			/**
-			* @brief Represents a fast pointer to a UI object.
-			*/
-			union
-			{
-				Static* Static; /**< Pointer to a Static object. */
-				Button* Button; /**< Pointer to a Button object. */
-				Edit* Edit; /**< Pointer to an Edit object. */
-				ListBox* ListBox; /**< Pointer to a ListBox object. */
-				ComboBox* ComboBox; /**< Pointer to a ComboBox object. */
-				ListView* ListView; /**< Pointer to a ListView object. */
-				TreeView* TreeView; /**< Pointer to a TreeView object. */
-				ProgressBar* ProgressBar; /**< Pointer to a ProgressBar object. */
-				ScrollBar* ScrollBar; /**< Pointer to a ScrollBar object. */
-				Tooltips* Tooltips; /**< Pointer to a Tooltips object. */
-			}
-			/**
-			* @brief Constructs a FastPtr object.
-			*
-			* @return FastPtr The constructed FastPtr object.
-			*/
-			FastPtr()
-			{
-				return { reinterpret_cast<Static*>(this) };
-			}
 		};
 	}
 }
