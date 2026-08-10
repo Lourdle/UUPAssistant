@@ -173,8 +173,10 @@ void UpdateDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPos
 	int pxUnit = GetFontSize();
 	wbp.MoveWindow(UpdateList, pxUnit, pxUnit, nClientWidth - pxUnit * 2, nClientHeight - pxUnit * 30);
 	wbp.MoveWindow(Remove, pxUnit, nClientHeight - pxUnit * 28, pxUnit * 5, pxUnit * 2);
-	if (!ctx.SetupUpdate.Empty() || !ctx.SafeOSUpdate.Empty())
+	if (!ctx.SetupUpdate.Empty() || !ctx.SafeOSUpdate.Empty() || !ctx.EnablementPackage.Empty())
 		wbp.MoveWindow(ViewOtherUpdates, pxUnit * 7, nClientHeight - pxUnit * 28, pxUnit * 8, pxUnit * 2);
+	else
+		wbp.MoveWindow(ViewOtherUpdates, 0, 0, 0, 0);
 	wbp.MoveWindow(FinalPath, pxUnit, nClientHeight - pxUnit * 25, nClientWidth - pxUnit * 12, pxUnit * 9);
 	SIZE size;
 	CleanComponents.GetIdealSize(&size);

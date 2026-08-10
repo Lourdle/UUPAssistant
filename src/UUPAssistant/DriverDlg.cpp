@@ -66,6 +66,7 @@ void DriverDlg::Init()
 	AddDriverFromInstalledOS.SetWindowText(GetString(String_AddDriverFromInstalledOS));
 	ForceUnsigned.SetCheck(ctx.bForceUnsigned);
 	Recurse.SetCheck(BST_CHECKED);
+	CenterWindow(Parent);
 }
 
 void DriverDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
@@ -77,8 +78,9 @@ void DriverDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPos
 	SIZE size;
 	ForceUnsigned.GetIdealSize(&size);
 	wbp.MoveWindow(ForceUnsigned, pxUnit, nClientHeight - pxUnit * 14, size.cx, size.cy);
+	int nForceUnsignedHeight = size.cy;
 	Recurse.GetIdealSize(&size);
-	wbp.MoveWindow(Recurse, pxUnit, nClientHeight - pxUnit * 14 + size.cy, size.cx, size.cy);
+	wbp.MoveWindow(Recurse, pxUnit, nClientHeight - pxUnit * 14 + nForceUnsignedHeight, size.cx, size.cy);
 	wbp.MoveWindow(Path, pxUnit, nClientHeight - pxUnit * 6, nClientWidth - pxUnit * 10, pxUnit * 2);
 	wbp.MoveWindow(BrowseDir, nClientWidth - pxUnit * 8, nClientHeight - pxUnit * 6, pxUnit * 7, pxUnit * 2);
 	wbp.MoveWindow(BrowseFiles, nClientWidth - pxUnit * 6, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
