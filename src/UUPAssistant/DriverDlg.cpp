@@ -21,7 +21,7 @@ import Constants;
 
 constexpr int BaseDpi = 96;
 
-DriverDlg::DriverDlg(WindowBase* Parent, SessionContext& ctx) : DialogEx2(Parent, GetFontSize() * 60, GetFontSize() * 49, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME | WS_CLIPCHILDREN, GetString(String_AddDrivers)),
+DriverDlg::DriverDlg(WindowBase* Parent, SessionContext& ctx) : DialogEx2(Parent, GetFontSize() * 60, GetFontSize() * 49, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME | WS_CLIPCHILDREN | WS_SIZEBOX, GetString(String_AddDrivers)),
 ctx(ctx), DriverList(this, 0, WS_CHILD | WS_BORDER | WS_VISIBLE | LVS_SINGLESEL), BrowseDir(this, &DriverDlg::Browse), Path(this, 0), BrowseFiles(this, &DriverDlg::FileBrowse),
 Recurse(this, 0, ButtonStyle::AutoCheckbox), ForceUnsigned(this, 0, ButtonStyle::AutoCheckbox), AddDriverFromInstalledOS(this, &DriverDlg::ScanInstalledDrivers),
 Add(this, &DriverDlg::AddItems), Remove(this, &DriverDlg::PopMenu), hRemoveOptionMenu(CreatePopupMenu())
@@ -66,29 +66,38 @@ void DriverDlg::Init()
 	AddDriverFromInstalledOS.SetWindowText(GetString(String_AddDriverFromInstalledOS));
 	ForceUnsigned.SetCheck(ctx.bForceUnsigned);
 	Recurse.SetCheck(BST_CHECKED);
+}
 
+void DriverDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
+{
 	int pxUnit = GetFontSize();
-	DriverList.MoveWindow(pxUnit, pxUnit, pxUnit * 58, pxUnit * 30);
-	Remove.MoveWindow(pxUnit, pxUnit * 32, pxUnit * 5, pxUnit * 2);
-	AddDriverFromInstalledOS.MoveWindow(pxUnit * 47, pxUnit * 32, pxUnit * 12, pxUnit * 2);
+	wbp.MoveWindow(DriverList, pxUnit, pxUnit, nClientWidth - pxUnit * 2, nClientHeight - pxUnit * 19);
+	wbp.MoveWindow(Remove, pxUnit, nClientHeight - pxUnit * 17, pxUnit * 5, pxUnit * 2);
+	wbp.MoveWindow(AddDriverFromInstalledOS, nClientWidth - pxUnit * 13, nClientHeight - pxUnit * 17, pxUnit * 12, pxUnit * 2);
 	SIZE size;
 	ForceUnsigned.GetIdealSize(&size);
-	ForceUnsigned.MoveWindow(pxUnit, pxUnit * 35, size.cx, size.cy);
+	wbp.MoveWindow(ForceUnsigned, pxUnit, nClientHeight - pxUnit * 14, size.cx, size.cy);
 	Recurse.GetIdealSize(&size);
-	Recurse.MoveWindow(pxUnit, pxUnit * 35 + size.cy, size.cx, size.cy);
-	Path.MoveWindow(pxUnit, pxUnit * 43, pxUnit * 50, pxUnit * 2);
-	BrowseDir.MoveWindow(pxUnit * 52, pxUnit * 43, pxUnit * 7, pxUnit * 2);
-	BrowseFiles.MoveWindow(pxUnit * 54, pxUnit * 46, pxUnit * 5, pxUnit * 2);
-	Add.MoveWindow(pxUnit, pxUnit * 46, pxUnit * 5, pxUnit * 2);
-	Ring->MoveWindow(pxUnit * 7, pxUnit * 46, pxUnit * 2, pxUnit * 2);
-	CenterWindow(Parent);
+	wbp.MoveWindow(Recurse, pxUnit, nClientHeight - pxUnit * 14 + size.cy, size.cx, size.cy);
+	wbp.MoveWindow(Path, pxUnit, nClientHeight - pxUnit * 6, nClientWidth - pxUnit * 10, pxUnit * 2);
+	wbp.MoveWindow(BrowseDir, nClientWidth - pxUnit * 8, nClientHeight - pxUnit * 6, pxUnit * 7, pxUnit * 2);
+	wbp.MoveWindow(BrowseFiles, nClientWidth - pxUnit * 6, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+	wbp.MoveWindow(Add, pxUnit, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+	if (Ring)
+		wbp.MoveWindow(*Ring, pxUnit * 7, nClientHeight - pxUnit * 3, pxUnit * 2, pxUnit * 2);
+}
+
+void DriverDlg::OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo)
+{
+	pMinMaxInfo->ptMinTrackSize.x = GetFontSize() * 60;
+	pMinMaxInfo->ptMinTrackSize.y = GetFontSize() * 49;
 }
 
 void DriverDlg::OnDraw(HDC hdc, RECT rect)
 {
 	rect.left = GetFontSize();
 	rect.right -= rect.left;
-	rect.bottom = static_cast<LONG>(rect.left * 42.5);
+	rect.bottom -= static_cast<LONG>(rect.left * 6.5);
 
 	DrawText(hdc,
 		ResStrFormat(String_AddDrv, DriverList.GetItemCount()),
@@ -892,9 +901,9 @@ void DriverDlg::ScanInstalledDrivers()
 
 		std::vector<Driver> InstalledDrivers;
 
-		ScanDrivers(DriverDlg* Parent) : DialogEx2(Parent, GetFontSize() * 30, GetFontSize() * 40, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME, GetString(String_AddDrivers)),
+		ScanDrivers(DriverDlg* Parent) : DialogEx2(Parent, GetFontSize() * 30, GetFontSize() * 40, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME | WS_SIZEBOX, GetString(String_AddDrivers)),
 			Drivers(this), Add(this, &ScanDrivers::AddDrivers, ButtonStyle::SplitButton), SelectAll(this, &ScanDrivers::SelectAllClicked), SelectInvert(this, &ScanDrivers::SelectInvertClicked),
-			Export(this, &ScanDrivers::ExportDrivers), DriverDetail(this, 0, DWORD(WS_CHILD | WS_VISIBLE | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL)), hAddMenu(CreatePopupMenu())
+			Export(this, &ScanDrivers::ExportDrivers), DriverDetail(this, 0, DWORD(WS_CHILD | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL)), hAddMenu(CreatePopupMenu())
 		{
 			WORD id = Random();
 			AppendMenuW(hAddMenu, 0, id, GetString(String_ExportToTempDirAndAdd));
@@ -1009,8 +1018,9 @@ void DriverDlg::ScanInstalledDrivers()
 
 				Ring.reset();
 
-				Drivers.MoveWindow(GetFontSize(), GetFontSize(), GetFontSize() * 28, GetFontSize() * 24);
-				DriverDetail.MoveWindow(GetFontSize(), GetFontSize() * 26, GetFontSize() * 28, GetFontSize() * 10);
+				Drivers.ShowWindow(SW_SHOW);
+				DriverDetail.ShowWindow(SW_SHOW);
+
 				Add.EnableWindow(true);
 				SelectAll.EnableWindow(true);
 				SelectInvert.EnableWindow(true);
@@ -1050,6 +1060,10 @@ void DriverDlg::ScanInstalledDrivers()
 				List.reset();
 				Ring->MoveWindow(GetFontSize() * 13, GetFontSize() * 14, GetFontSize() * 4, GetFontSize() * 4);
 				Ring->Start();
+				Add.ShowWindow(SW_SHOW);
+				SelectAll.ShowWindow(SW_SHOW);
+				SelectInvert.ShowWindow(SW_SHOW);
+				Export.ShowWindow(SW_SHOW);
 				Scan(pPath->c_str());
 				Invalidate();
 			}
@@ -1067,6 +1081,12 @@ void DriverDlg::ScanInstalledDrivers()
 			SelectAll.SetWindowText(GetString(String_SelectAll));
 			SelectInvert.SetWindowText(GetString(String_SelectInvert));
 			Export.SetWindowText(GetString(String_Export));
+
+			Add.ShowWindow(SW_HIDE);
+			SelectAll.ShowWindow(SW_HIDE);
+			SelectInvert.ShowWindow(SW_HIDE);
+			Export.ShowWindow(SW_HIDE);
+			Drivers.ShowWindow(SW_HIDE);
 
 			List = std::make_unique<SystemList>(this, GetFontSize(), GetFontSize() * 5, GetFontSize() * 28, GetFontSize() * 33);
 			Ring = std::make_unique<ProgressRing>(this, true);
@@ -1097,17 +1117,38 @@ void DriverDlg::ScanInstalledDrivers()
 			CenterWindow(Parent);
 		}
 
+		void OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
+		{
+			int pxUnit = GetFontSize();
+			wbp.MoveWindow(Drivers, pxUnit, pxUnit, nClientWidth - pxUnit * 2, nClientHeight - pxUnit * 16);
+			wbp.MoveWindow(DriverDetail, pxUnit, nClientHeight - pxUnit * 14, nClientWidth - pxUnit * 2, pxUnit * 10);
+			wbp.MoveWindow(SelectAll, pxUnit, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+			wbp.MoveWindow(SelectInvert, pxUnit * 7, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+			wbp.MoveWindow(Export, pxUnit * 13, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+			wbp.MoveWindow(Add, nClientWidth - pxUnit * 7, nClientHeight - pxUnit * 3, pxUnit * 6, pxUnit * 2);
+			if (List)
+			{
+				RECT rect;
+				GetClientRect(&rect);
+				wbp.MoveWindow(*List, pxUnit, pxUnit * 5, rect.right - pxUnit * 2, rect.bottom - pxUnit * 7);
+			}
+			if (Ring && Ring->IsWindowVisible())
+				wbp.MoveWindow(*Ring, nClientWidth / 2 - pxUnit * 2, nClientHeight / 2 - pxUnit * 2, pxUnit * 4, pxUnit * 4);
+		}
+
+		void OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo)
+		{
+			pMinMaxInfo->ptMinTrackSize.x = GetFontSize() * 30;
+			pMinMaxInfo->ptMinTrackSize.y = GetFontSize() * 40;
+		}
+
 		void Scan(PCWSTR pszImagePath)
 		{
 			Add.EnableWindow(false);
 			SelectAll.EnableWindow(false);
 			SelectInvert.EnableWindow(false);
 			Export.EnableWindow(false);
-			Add.MoveWindow(GetFontSize() * 23, GetFontSize() * 37, GetFontSize() * 6, GetFontSize() * 2);
-			SelectAll.MoveWindow(GetFontSize(), GetFontSize() * 37, GetFontSize() * 5, GetFontSize() * 2);
-			SelectInvert.MoveWindow(GetFontSize() * 7, GetFontSize() * 37, GetFontSize() * 5, GetFontSize() * 2);
-			Export.MoveWindow(GetFontSize() * 13, GetFontSize() * 37, GetFontSize() * 5, GetFontSize() * 2);
-			
+
 			PROCESS_INFORMATION pi;
 			STARTUPINFOW si = { sizeof(si) };
 			WCHAR szPath[MAX_PATH];

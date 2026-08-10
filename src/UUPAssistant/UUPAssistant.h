@@ -152,6 +152,8 @@ struct AppDlg : Lourdle::UIFramework::DialogEx2<Lourdle::UIFramework::WindowBase
 	void RemoveItems();
 	void ViewFeatures();
 	void OnDraw(HDC, RECT);
+	void OnSize(BYTE type, int nClientWidth, int nClientHeight, Lourdle::UIFramework::WindowBatchPositioner wbp);
+	void OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo);
 
 	void Init();
 
@@ -179,6 +181,8 @@ struct UpdateDlg : Lourdle::UIFramework::DialogEx2<Lourdle::UIFramework::WindowB
 
 	void Init();
 	void OnDraw(HDC, RECT);
+	void OnSize(BYTE type, int nClientWidth, int nClientHeight, Lourdle::UIFramework::WindowBatchPositioner wbp);
+	void OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo);
 	LRESULT OnNotify(LPNMHDR);
 
 	void RemoveItem();
@@ -226,6 +230,8 @@ struct DriverDlg : Lourdle::UIFramework::DialogEx2<Lourdle::UIFramework::WindowB
 
 	void Init();
 	void OnDraw(HDC, RECT);
+	void OnSize(BYTE type, int nClientWidth, int nClientHeight, Lourdle::UIFramework::WindowBatchPositioner wbp);
+	void OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo);
 	bool OnClose();
 	void OnDestroy();
 

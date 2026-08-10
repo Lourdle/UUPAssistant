@@ -99,7 +99,7 @@ void SetPSFDlg::BrowseFile()
 	return;
 }
 
-UpdateDlg::UpdateDlg(WindowBase* Parent, SessionContext& ctx) : DialogEx2(Parent, GetFontSize(nullptr) * 45, GetFontSize(nullptr) * 50, WS_CAPTION | WS_SYSMENU | WS_BORDER | DS_MODALFRAME | DS_FIXEDSYS, GetString(String_InstallUpdates)),
+UpdateDlg::UpdateDlg(WindowBase* Parent, SessionContext& ctx) : DialogEx2(Parent, GetFontSize(nullptr) * 45, GetFontSize(nullptr) * 50, WS_CAPTION | WS_SYSMENU | WS_BORDER | DS_MODALFRAME | DS_FIXEDSYS | WS_SIZEBOX, GetString(String_InstallUpdates)),
 UpdateList(this, 0, WS_CHILD | WS_VISIBLE | WS_BORDER | LVS_SINGLESEL), Remove(this, &UpdateDlg::RemoveItem, ButtonStyle::Text),
 Path(this, 0), hItemMenu(CreatePopupMenu()), hRemoveMenu(CreatePopupMenu()), FinalPath(this, 0, DWORD(WS_VISIBLE | WS_CHILD | ES_MULTILINE)),
 Browse(this, &UpdateDlg::BrowseFiles, ButtonStyle::Text), BrowseDir(this, &UpdateDlg::BrowseDirectory, ButtonStyle::Text),
@@ -151,20 +151,6 @@ void UpdateDlg::Init()
 	ViewOtherUpdates.SetWindowText(GetString(String_ViewOtherUpdates));
 	CleanComponents.SetWindowText(GetString(String_CleanComponents));
 
-	UpdateList.MoveWindow(pxUnit, pxUnit, pxUnit * 43, pxUnit * 20);
-	Remove.MoveWindow(pxUnit, pxUnit * 22, pxUnit * 5, pxUnit * 2);
-
-	FinalPath.MoveWindow(pxUnit, pxUnit * 25, pxUnit * 33, pxUnit * 9);
-	Path.MoveWindow(pxUnit * 1, pxUnit * 44, pxUnit * 43, pxUnit * 2);
-	Browse.MoveWindow(pxUnit * 31, pxUnit * 47, pxUnit * 5, pxUnit * 2);
-	BrowseDir.MoveWindow(pxUnit * 37, pxUnit * 47, pxUnit * 7, pxUnit * 2);
-	Add.MoveWindow(pxUnit * 1, pxUnit * 47, pxUnit * 5, pxUnit * 2);
-	if (!ctx.SetupUpdate.Empty() || !ctx.SafeOSUpdate.Empty())
-		ViewOtherUpdates.MoveWindow(pxUnit * 7, pxUnit * 22, pxUnit * 8, pxUnit * 2);
-
-	SIZE size;
-	CleanComponents.GetIdealSize(&size);
-	CleanComponents.MoveWindow(pxUnit * 44 - size.cx, pxUnit * 23 - size.cy / 2, size.cx, size.cy);
 
 	for (int i = 0; i != ctx.UpdateVector.size(); ++i)
 	{
@@ -182,12 +168,35 @@ void UpdateDlg::Init()
 	CleanComponents.SetCheck(ctx.bCleanComponentStore ? BST_CHECKED : BST_UNCHECKED);
 }
 
+void UpdateDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
+{
+	int pxUnit = GetFontSize();
+	wbp.MoveWindow(UpdateList, pxUnit, pxUnit, nClientWidth - pxUnit * 2, nClientHeight - pxUnit * 30);
+	wbp.MoveWindow(Remove, pxUnit, nClientHeight - pxUnit * 28, pxUnit * 5, pxUnit * 2);
+	if (!ctx.SetupUpdate.Empty() || !ctx.SafeOSUpdate.Empty())
+		wbp.MoveWindow(ViewOtherUpdates, pxUnit * 7, nClientHeight - pxUnit * 28, pxUnit * 8, pxUnit * 2);
+	wbp.MoveWindow(FinalPath, pxUnit, nClientHeight - pxUnit * 25, nClientWidth - pxUnit * 12, pxUnit * 9);
+	SIZE size;
+	CleanComponents.GetIdealSize(&size);
+	wbp.MoveWindow(CleanComponents, nClientWidth - pxUnit - size.cx, nClientHeight - pxUnit * 27 - size.cy / 2, size.cx, size.cy);
+	wbp.MoveWindow(Path, pxUnit, nClientHeight - pxUnit * 6, nClientWidth - pxUnit * 2, pxUnit * 2);
+	wbp.MoveWindow(Browse, nClientWidth - pxUnit * 14, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+	wbp.MoveWindow(BrowseDir, nClientWidth - pxUnit * 8, nClientHeight - pxUnit * 3, pxUnit * 7, pxUnit * 2);
+	wbp.MoveWindow(Add, pxUnit, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
+}
+
+void UpdateDlg::OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo)
+{
+	pMinMaxInfo->ptMinTrackSize.x = GetFontSize(nullptr) * 45;
+	pMinMaxInfo->ptMinTrackSize.y = GetFontSize(nullptr) * 50;
+}
+
 void UpdateDlg::OnDraw(HDC hdc, RECT rect)
 {
-	rect.top = GetFontSize(nullptr) * 35;
-	rect.left = rect.top / 35;
+	rect.left = GetFontSize(nullptr);
+	rect.top = rect.bottom - rect.left * 15;
 	rect.right -= rect.left;
-	rect.bottom = rect.left * 43;
+	rect.bottom -= rect.left * 7;
 	DrawText(hdc, ResStrFormat(String_AddUpdates, ctx.UpdateVector.size()), -1, &rect, DT_WORDBREAK | DT_BOTTOM);
 }
 
