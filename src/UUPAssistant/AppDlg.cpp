@@ -11,7 +11,7 @@ using namespace std;
 using namespace Lourdle::UIFramework;
 
 AppDlg::AppDlg(WindowBase* Parent, SessionContext& ctx)
-	: DialogEx2(Parent, GetFontSize() * 60, GetFontSize() * 35, WS_CAPTION | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME, GetString(String_InstallApps)),
+	: DialogEx2(Parent, GetFontSize() * 60, GetFontSize() * 35, WS_CAPTION | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME | WS_SIZEBOX, GetString(String_InstallApps)),
 	ctx(ctx), Browse(this, &AppDlg::BrowseFiles), ViewAppxFeatures(this, &AppDlg::ViewFeatures),
 	Remove(this, &AppDlg::RemoveItems), Add(this, &AppDlg::AddFiles), InstallEdge(this, 0, ButtonStyle::AutoCheckbox),
 	AppList(this, 0, WS_CHILD | WS_VISIBLE | WS_BORDER | LVS_SINGLESEL), Path(this, 0), hRemoveOptionMenu(CreatePopupMenu())
@@ -214,12 +214,14 @@ struct AppxFeatureDlg : DialogEx2<AppDlg>
 	bool bPreventCheck = false;
 
 	void Init();
+	void OnSize(BYTE type, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp);
+	void OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo);
 	bool OnClose();
 	void OnDraw(HDC hdc, RECT rect);
 	LRESULT OnNotify(LPNMHDR pnmhdr);
 };
 
-AppxFeatureDlg::AppxFeatureDlg(AppDlg* Parent) : DialogEx2(Parent, GetFontSize() * 40, GetFontSize() * 40, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME, GetString(String_ViewAppxFeatures)),
+AppxFeatureDlg::AppxFeatureDlg(AppDlg* Parent) : DialogEx2(Parent, GetFontSize() * 40, GetFontSize() * 40, WS_CAPTION | WS_BORDER | WS_SYSMENU | DS_FIXEDSYS | DS_MODALFRAME | WS_SIZEBOX, GetString(String_ViewAppxFeatures)),
 bPreventCheck(!Parent->Remove.IsWindowEnabled()), AppxFeatureList(this, 0, WS_CHILD | WS_VISIBLE | WS_BORDER | LVS_SINGLESEL), StubOption(this, 0, !Parent->Remove.IsWindowEnabled() ? ButtonStyle::Checkbox : ButtonStyle::AutoCheckbox)
 {
 }
@@ -241,13 +243,8 @@ void AppxFeatureDlg::Init()
 			AppxFeatureList.SetCheckState(index, true);
 	}
 
-	AppxFeatureList.MoveWindow(pxUnit * 2, pxUnit * 5, pxUnit * 36, pxUnit * 31);
-
 	StubOption.SetWindowText(GetString(String_StubOptionInstallFull));
 	StubOption.SetCheck(GetParent()->ctx.bStubOptionInstallFull);
-	SIZE size;
-	StubOption.GetIdealSize(&size);
-	StubOption.MoveWindow(pxUnit * 39 - size.cx, pxUnit * 38 - size.cy / 2, size.cx, size.cy);
 
 	String TipText = GetString(String_StubOptionTip);
 	TTTOOLINFOW ti = {
@@ -259,6 +256,21 @@ void AppxFeatureDlg::Init()
 	ti.uId = reinterpret_cast<UINT_PTR>(ti.hwnd);
 	StubOptionTip.AddTool(&ti);
 	StubOptionTip.SetMaxTipWidth(pxUnit * 30);
+}
+
+void AppxFeatureDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
+{
+	int pxUnit = GetFontSize();
+	wbp.MoveWindow(AppxFeatureList, pxUnit * 2, pxUnit * 5, nClientWidth - pxUnit * 4, nClientHeight - pxUnit * 9);
+	SIZE size;
+	StubOption.GetIdealSize(&size);
+	wbp.MoveWindow(StubOption, nClientWidth - pxUnit - size.cx, nClientHeight - pxUnit * 2 - size.cy / 2, size.cx, size.cy);
+}
+
+void AppxFeatureDlg::OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo)
+{
+	pMinMaxInfo->ptMinTrackSize.x = GetFontSize() * 40;
+	pMinMaxInfo->ptMinTrackSize.y = GetFontSize() * 40;
 }
 
 void AppxFeatureDlg::OnDraw(HDC hdc, RECT rect)
@@ -400,23 +412,32 @@ void AppDlg::Init()
 	Remove.SetWindowText(GetString(String_Remove));
 	ViewAppxFeatures.SetWindowText(GetString(String_ViewAppxFeatures));
 	InstallEdge.SetWindowText(GetString(String_InstallEdge));
+}
 
+void AppDlg::OnSize(BYTE, int nClientWidth, int nClientHeight, WindowBatchPositioner wbp)
+{
 	int pxUnit = GetFontSize();
+	wbp.MoveWindow(AppList, pxUnit, pxUnit, nClientWidth - pxUnit * 2, nClientHeight - pxUnit * 15);
+	wbp.MoveWindow(ViewAppxFeatures, pxUnit, nClientHeight - pxUnit * 13, pxUnit * 12, pxUnit * 2);
+	wbp.MoveWindow(Remove, nClientWidth - pxUnit * 6, nClientHeight - pxUnit * 13, pxUnit * 5, pxUnit * 2);
+	wbp.MoveWindow(Path, pxUnit, nClientHeight - pxUnit * 6, nClientWidth - pxUnit * 8, pxUnit * 2);
+	wbp.MoveWindow(Browse, nClientWidth - pxUnit * 6, nClientHeight - pxUnit * 6, pxUnit * 5, pxUnit * 2);
+	wbp.MoveWindow(Add, pxUnit, nClientHeight - pxUnit * 3, pxUnit * 5, pxUnit * 2);
 	SIZE size;
 	InstallEdge.GetIdealSize(&size);
-	InstallEdge.MoveWindow(pxUnit * 59 - size.cx, pxUnit * 33 - size.cy / 2, size.cx, size.cy);
-	AppList.MoveWindow(pxUnit, pxUnit, pxUnit * 58, pxUnit * 20);
-	Path.MoveWindow(pxUnit, pxUnit * 29, pxUnit * 52, pxUnit * 2);
-	Browse.MoveWindow(pxUnit * 54, pxUnit * 29, pxUnit * 5, pxUnit * 2);
-	Add.MoveWindow(pxUnit, pxUnit * 32, pxUnit * 5, pxUnit * 2);
-	Remove.MoveWindow(pxUnit * 54, pxUnit * 22, pxUnit * 5, pxUnit * 2);
-	ViewAppxFeatures.MoveWindow(pxUnit, pxUnit * 22, pxUnit * 12, pxUnit * 2);
+	wbp.MoveWindow(InstallEdge, nClientWidth - pxUnit - size.cx, nClientHeight - pxUnit * 2 - size.cy / 2, size.cx, size.cy);
+}
+
+void AppDlg::OnGetMinMaxInfo(PMINMAXINFO pMinMaxInfo)
+{
+	pMinMaxInfo->ptMinTrackSize.x = GetFontSize() * 60;
+	pMinMaxInfo->ptMinTrackSize.y = GetFontSize() * 35;
 }
 
 void AppDlg::OnDraw(HDC hdc, RECT rect)
 {
 	rect.left = GetFontSize();
-	rect.top = rect.left * 25;
+	rect.top = rect.bottom - rect.left * 10;
 	rect.right -= rect.left;
 
 	int n = 0;
