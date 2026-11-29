@@ -3,8 +3,15 @@
 #include <vector>
 #include <map>
 #include <memory>
+#include <wil/com.h>
+#include <WebView2.h>
 
-struct webview_struct;
+struct webview_struct
+{
+	wil::com_ptr<ICoreWebView2Controller> webviewController;
+	wil::com_ptr<ICoreWebView2> webview;
+};
+
 struct uup_struct
 {
 	ULONGLONG id;
