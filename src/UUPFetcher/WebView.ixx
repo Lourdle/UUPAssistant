@@ -23,12 +23,6 @@ import Spiders;
 
 export module WebView;
 
-export struct webview_struct
-{
-	com_ptr<ICoreWebView2Controller> webviewController;
-	com_ptr<ICoreWebView2> webview;
-};
-
 export void webviewResize(FetcherMain* p)
 {
 	if (p->webview->webviewController)
