@@ -2,13 +2,15 @@
 
 #include <memory>
 
-template<typename T>
-struct MyUniqueBuffer : std::unique_ptr<std::remove_pointer_t<T>, void(*)(void*)>
-{
-	using unique_ptr_t = std::unique_ptr<std::remove_pointer_t<T>, void(*)(void*)>;
+struct MyUniqueBufferDeleter { void operator()(void* p) const { free(p); } };
 
-	MyUniqueBuffer(size_t size) : unique_ptr_t(static_cast<T>(malloc(size)), free) {}
-	MyUniqueBuffer() : unique_ptr_t(nullptr, free) {}
+template<typename T>
+struct MyUniqueBuffer : std::unique_ptr<std::remove_pointer_t<T>, MyUniqueBufferDeleter>
+{
+	using unique_ptr_t = std::unique_ptr<std::remove_pointer_t<T>, MyUniqueBufferDeleter>;
+
+	MyUniqueBuffer(size_t size) : unique_ptr_t(static_cast<T>(malloc(size))) {}
+	MyUniqueBuffer() : unique_ptr_t(nullptr) {}
 
 	operator T() { return this->get(); }
 	void reset(size_t size)
